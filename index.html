@@ -188,6 +188,7 @@ async function loadAnimate(dir){
 const CH = 'shared/images/characters/';
 const CHARACTERS = {
  'bf':            {t:'a',dir:CH+'bf',s:.62,by:213,flip:true, idle:'Idle', sing:['Left','Down','Up','Right'], miss:['Left Miss','Down Miss','Up Miss','Right Miss']},
+ 'bf-car':        {t:'a',dir:CH+'bf-car',s:.62,by:213,flip:true, idle:'Idle', sing:['Left','Down','Up','Right'], miss:['Left Miss','Down Miss','Up Miss','Right Miss']},
  'dad':           {t:'a',dir:CH+'dad',s:.56,by:274, idle:'Idle', sing:['Left','Down','Up','Right']},
  'gf':            {t:'a',dir:CH+'gf',s:.5,by:341, dance:'Idle', sing:['Left','Down','Up','Right']},
  'gf-christmas':  {t:'a',dir:CH+'gf-christmas',s:.5,by:341, dance:'GF Dancing Beat'},
@@ -259,7 +260,7 @@ const STAGES = {
  mainStage:{bg:'#2b1a4a',layers:[['shared/images/stageback.png',-80,-30,.5625],['shared/images/stagefront.png',-80,430,.5625],['shared/images/stagecurtains.png',-80,-60,.5625]]},
  spookyMansion:{bg:'#1a0f2e',animate:'week2/images/halloween_bg',label:'static',animScale:.55,animX:-60,animY:-150,layers:[]},
  phillyTrain:{bg:'#f7a56b',layers:[['week3/images/philly/sky.png',-80,-20,.83],['week3/images/philly/city.png',-80,90,.63],['week3/images/philly/street.png',-80,400,.65]]},
- limoRide:{bg:'#ff9e5e',layers:[['week4/images/limo/limoSunset.png',-80,-30,.75],['week4/images/limo/limoDrive.png',-120,330,.72]]},
+ limoRide:{bg:'#ff9e5e',pos:{player:[1025,580]},layers:[['week4/images/limo/limoSunset.png',-80,-30,.75],['week4/images/limo/limoDrive.png',-120,330,.72]]},
  mallXmas:{bg:'#f3e5d8',layers:[['week5/images/christmas/bgWalls.png',-80,-40,.62],['week5/images/christmas/christmasTree.png',470,-10,.62],['week5/images/christmas/bgEscalator.png',-120,90,.62],['week5/images/christmas/fgSnow.png',-80,500,.62]]},
  mallEvil:{bg:'#23062d',layers:[['week5/images/christmas/evilBG.png',-80,-40,.62],['week5/images/christmas/evilTree.png',470,-10,.62],['week5/images/christmas/evilSnow.png',-80,500,.62]]},
  school:{bg:'#ffd9ec',layers:[['week6/images/weeb/weebSky.png',-340,-60,4.2],['week6/images/weeb/weebSchool.png',-430,40,4.2],['week6/images/weeb/weebStreet.png',-340,360,4.2]]},
@@ -503,14 +504,16 @@ function drawPlay(now){
   const pos = songPos();
   const beat = Math.floor(Math.max(0,pos)/(60000/P.bpm));
   const bounce = Math.abs(Math.sin(Math.max(0,pos)/(60000/P.bpm)*Math.PI))*6;
-  if (P.gf) drawCharacter(P.gf, 640, 590-bounce, now, beat);
-  drawCharacter(P.opponent, 300, 635-bounce, now, beat);
-  drawCharacter(P.player, 980, 635-bounce, now, beat);
+  const posDef = P.stage.def.pos||{};
+  const gfPos = posDef.gf||[640,590], oppPos = posDef.opponent||[300,635], plrPos = posDef.player||[980,635];
+  if (P.gf) drawCharacter(P.gf, gfPos[0], gfPos[1]-bounce, now, beat);
+  drawCharacter(P.opponent, oppPos[0], oppPos[1]-bounce, now, beat);
+  drawCharacter(P.player, plrPos[0], plrPos[1]-bounce, now, beat);
   /* strumlines */
-  const scale=.64, laneW=104, speed=P.scrollSpeed*.45; /* px por ms */
+  const scale=.52, laneW=88, speed=P.scrollSpeed*.45; /* px por ms */
   const receptorY = G.downscroll? H-150 : 92;
   const dirY = G.downscroll? -1 : 1;
-  const oppX=110, plrX=730;
+  const oppX=144, plrX=764;
   for (let side=0;side<2;side++){
     const baseX = side?plrX:oppX;
     for (let d=0;d<4;d++){
@@ -535,14 +538,14 @@ function drawPlay(now){
       if (fr){
         const top=Math.min(y,tailY), hgt=Math.abs(tailY-y);
         ctx.save(); ctx.globalAlpha=.75;
-        ctx.drawImage(noteAtlas.img,fr.x,fr.y,fr.w,fr.h,x+14,top,fr.w*scale*.72,hgt);
+        ctx.drawImage(noteAtlas.img,fr.x,fr.y,fr.w,fr.h,x+10,top,fr.w*scale*.72,hgt);
         ctx.restore();
       }
       if (frE) noteAtlas.drawFrame(ctx,frE,x-4,tailY-(dirY>0?10:44),scale,false);
     }
     if (!n.hit){
       const fr=noteFrame('note',n.d);
-      if (fr) noteAtlas.drawFrame(ctx,fr,x,y-40,scale,false);
+      if (fr) noteAtlas.drawFrame(ctx,fr,x,y-32,scale,false);
     }
   }
   /* barra de salud */
